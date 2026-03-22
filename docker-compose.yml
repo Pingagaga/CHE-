@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_GOOGLE_MAPS_API_KEY=${REACT_APP_GOOGLE_MAPS_API_KEY}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - che-che-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - FIREBASE_KEY_PATH=${FIREBASE_KEY_PATH}
+    volumes:
+      - ./backend:/app
+      - ./backend/keys:/app/keys
+    networks:
+      - che-che-network
+
+networks:
+  che-che-network:
+    driver: bridge
+
+volumes:
+  firebase-keys:
+    driver: local
